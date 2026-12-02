@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Settings - Workload Scheduler{% endblock %}
+{% block page_heading %}Settings &amp; Preferences{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Working Hours & Scheduling Settings -->
+    <div class="col-lg-7">
+        <div class="modern-card p-4 h-100">
+            <h5 class="fw-bold mb-1">Working Hours &amp; Scheduling</h5>
+            <p class="small text-muted mb-4">The Smart Schedule algorithm uses these limits to recommend a realistic daily plan.</p>
+
+            <form method="POST" action="{{ url_for('settings') }}">
+                <input type="hidden" name="form_type" value="schedule">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="work_start_time" class="form-label small fw-semibold">Daily Working Start Time</label>
+                        <input type="time" class="form-control" id="work_start_time" name="work_start_time" value="{{ settings.work_start_time }}" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="work_end_time" class="form-label small fw-semibold">Daily Working End Time</label>
+                        <input type="time" class="form-control" id="work_end_time" name="work_end_time" value="{{ settings.work_end_time }}" required>
+                    </div>
+                    <div class="col-12">
+                        <small id="hoursSyncHint" class="text-primary fw-semibold"></small>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="available_hours" class="form-label small fw-semibold">Available Working Hours / Day</label>
+                        <input type="number" step="0.5" min="0.5" max="24" class="form-control" id="available_hours" name="available_hours" value="{{ settings.available_hours }}" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="scheduling_preference" class="form-label small fw-semibold">Scheduling Preference</label>
+                        <select class="form-select" id="scheduling_preference" name="scheduling_preference">
+                            <option value="balanced" {% if settings.scheduling_preference == 'balanced' %}selected{% endif %}>Balanced (Priority + Urgency)</option>
+                            <option value="urgent_first" {% if settings.scheduling_preference == 'urgent_first' %}selected{% endif %}>Urgent Deadlines First</option>
+                            <option value="high_priority_first" {% if settings.scheduling_preference == 'high_priority_first' %}selected{% endif %}>High Priority First</option>
+                            <option value="quick_wins" {% if settings.scheduling_preference == 'quick_wins' %}selected{% endif %}>Quick Wins (Shorter Tasks)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-primary px-4">Save Scheduling Settings</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Profile Information -->
+    <div class="col-lg-5">
+        <div class="modern-card p-4 h-100">
+            <h5 class="fw-bold mb-1">Profile Information</h5>
+            <p class="small text-muted mb-4">Update your account name or email address.</p>
+
+            <form method="POST" action="{{ url_for('settings') }}">
+                <input type="hidden" name="form_type" value="profile">
+                <div class="mb-3">
+                    <label for="full_name" class="form-label small fw-semibold">Full Name</label>
+                    <input type="text" class="form-control" id="full_name" name="full_name" value="{{ current_user.full_name }}" required minlength="2">
+                </div>
+                <div class="mb-4">
+                    <label for="email" class="form-label small fw-semibold">Email Address</label>
+                    <input type="email" class="form-control" id="email" name="email" value="{{ current_user.email }}" required>
+                </div>
+                <button type="submit" class="btn btn-outline-primary px-4">Update Profile</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

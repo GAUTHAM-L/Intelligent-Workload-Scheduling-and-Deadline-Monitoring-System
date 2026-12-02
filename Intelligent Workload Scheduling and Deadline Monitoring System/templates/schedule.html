@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Smart Schedule - Workload Scheduler{% endblock %}
+{% block page_heading %}Intelligent Daily Schedule{% endblock %}
+
+{% block content %}
+<div class="modern-card p-3 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h5 class="fw-bold mb-1">Optimized Schedule for Today</h5>
+            <div class="small text-muted">
+                Working Window: <strong>{{ schedule_data.work_start_label }} – {{ schedule_data.work_end_label }}</strong>
+                &bull; Available: <strong>{{ schedule_data.available_hours }}h</strong>
+                &bull; Scheduled: <strong>{{ schedule_data.total_scheduled_hours }}h</strong>
+                &bull; Free Buffer: <strong>{{ schedule_data.remaining_hours }}h</strong>
+                &bull; Mode: <span class="badge bg-primary-subtle text-primary text-capitalize">{{ schedule_data.preference.replace('_', ' ') }}</span>
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('settings') }}" class="btn btn-outline-secondary btn-sm rounded-pill">
+                <i class="bi bi-sliders me-1"></i> Adjust Hours
+            </a>
+            <form method="POST" action="{{ url_for('regenerate_schedule') }}">
+                <button type="submit" class="btn btn-primary btn-sm rounded-pill">
+                    <i class="bi bi-arrow-clockwise me-1"></i> Regenerate Schedule
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% if schedule_data.overload_warning %}
+    <div class="alert alert-warning d-flex align-items-center gap-2 shadow-sm mb-4">
+        <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+        <div>{{ schedule_data.overload_warning }}</div>
+    </div>
+{% endif %}
+
+<!-- Scheduled Tasks -->
+<div class="modern-card p-4 mb-4">
+    <h6 class="fw-bold mb-3"><i class="bi bi-clock-history text-primary me-1"></i> Recommended Task Order</h6>
+    {% if schedule_data.scheduled_tasks %}
+        <div class="d-flex flex-column gap-3">
+            {% for item in schedule_data.scheduled_tasks %}
+                <div class="schedule-item priority-{{ item.priority }}">
+                    <div class="row align-items-center g-2">
+                        <div class="col-md-3">
+                            <span class="time-pill">{{ item.start_time }} – {{ item.end_time }}</span>
+                            <div class="small text-muted mt-1">Duration: {{ item.estimated_duration }}h &bull; Score: {{ item.score }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="indicator-dot indicator-{{ item.indicator }}"></span>
+                                <h6 class="mb-0 fw-bold">#{{ item.order }} {{ item.title }}</h6>
+                            </div>
+                            <div class="small text-muted mt-1">
+                                <strong>Why prioritized:</strong> {{ item.reason }}
+                            </div>
+                            <div class="small mt-1">
+                                <span class="badge bg-{{ item.badge_class }}-subtle text-{{ item.badge_class }}">{{ item.deadline_status }}</span>
+                                <span class="text-muted ms-1">Deadline: {{ item.deadline }}</span>
+                            </div>
+                        </div>
+                        <div class="col-md-3 text-md-end">
+                            <span class="badge badge-priority-{{ item.priority }} mb-2">{{ item.priority }} Priority</span>
+                            <form method="POST" action="{{ url_for('change_task_status', task_id=item.task_id) }}">
+                                <input type="hidden" name="next" value="{{ url_for('schedule') }}">
+                                <input type="hidden" name="status" value="Completed">
+                                <button type="submit" class="btn btn-sm btn-outline-success rounded-pill">
+                                    <i class="bi bi-check2-circle me-1"></i> Mark Done
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-4 text-muted">
+            <i class="bi bi-check2-square fs-1 d-block mb-2"></i>
+            No active tasks fit or remain to schedule today.
+            <a href="{{ url_for('add_task') }}">Add a new task</a> or adjust your working hours.
+        </div>
+    {% endif %}
+</div>
+
+<!-- Deferred Tasks -->
+{% if schedule_data.deferred_tasks %}
+    <div class="modern-card p-4">
+        <h6 class="fw-bold mb-2 text-secondary"><i class="bi bi-calendar-plus me-1"></i> Deferred Tasks (Exceeds Today's Available Hours)</h6>
+        <p class="small text-muted mb-3">These tasks were not placed in today's schedule to avoid overworking outside your {{ schedule_data.available_hours }}h window.</p>
+        <div class="list-group list-group-flush">
+            {% for item in schedule_data.deferred_tasks %}
+                <div class="list-group-item px-0 py-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div>
+                        <span class="indicator-dot indicator-{{ item.indicator }} me-1"></span>
+                        <span class="fw-semibold">{{ item.title }}</span>
+                        <span class="badge badge-priority-{{ item.priority }} ms-1">{{ item.priority }}</span>
+                        <div class="small text-muted">{{ item.defer_reason }} ({{ item.deadline_status }})</div>
+                    </div>
+                    <span class="small fw-semibold text-muted">{{ item.estimated_duration }}h • Due {{ item.deadline }}</span>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

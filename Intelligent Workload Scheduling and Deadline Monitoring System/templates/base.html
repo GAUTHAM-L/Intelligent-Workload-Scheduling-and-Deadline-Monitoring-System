@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Smart Workload Scheduler{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+    <div class="app-shell">
+        <!-- Mobile Backdrop -->
+        <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+        <!-- Sidebar Navigation -->
+        <aside id="appSidebar" class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i class="bi bi-cpu-fill"></i>
+                </div>
+                <div>
+                    <div class="sidebar-title">Workload Scheduler</div>
+                    <small class="text-white-50" style="font-size: 0.72rem;">Deadline Monitor</small>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('dashboard') }}" class="sidebar-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+                    <i class="bi bi-grid-1x2-fill"></i> Dashboard
+                </a>
+                <a href="{{ url_for('tasks') }}" class="sidebar-link {% if request.endpoint in ['tasks', 'add_task', 'edit_task'] %}active{% endif %}">
+                    <i class="bi bi-check2-square"></i> My Tasks
+                </a>
+                <a href="{{ url_for('schedule') }}" class="sidebar-link {% if request.endpoint == 'schedule' %}active{% endif %}">
+                    <i class="bi bi-magic"></i> Smart Schedule
+                </a>
+                <a href="{{ url_for('calendar_view') }}" class="sidebar-link {% if request.endpoint == 'calendar_view' %}active{% endif %}">
+                    <i class="bi bi-calendar3"></i> Calendar
+                </a>
+                <a href="{{ url_for('notifications') }}" class="sidebar-link {% if request.endpoint == 'notifications' %}active{% endif %}">
+                    <i class="bi bi-bell-fill"></i> Notifications
+                    {% if unread_notifications_count > 0 %}
+                        <span class="badge rounded-pill bg-danger ms-auto">{{ unread_notifications_count }}</span>
+                    {% endif %}
+                </a>
+                <a href="{{ url_for('workload') }}" class="sidebar-link {% if request.endpoint == 'workload' %}active{% endif %}">
+                    <i class="bi bi-bar-chart-line-fill"></i> Workload Analysis
+                </a>
+                <a href="{{ url_for('settings') }}" class="sidebar-link {% if request.endpoint == 'settings' %}active{% endif %}">
+                    <i class="bi bi-gear-fill"></i> Settings
+                </a>
+                <a href="{{ url_for('logout') }}" class="sidebar-link logout-link">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <header class="topbar">
+                <div class="d-flex align-items-center gap-3">
+                    <button id="sidebarToggleBtn" class="btn btn-outline-secondary d-lg-none" type="button" aria-label="Toggle Menu">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <h5 class="mb-0 fw-semibold">{% block page_heading %}Dashboard{% endblock %}</h5>
+                </div>
+
+                <div class="d-flex align-items-center gap-2 gap-md-3">
+                    <a href="{{ url_for('add_task') }}" class="btn btn-primary btn-sm px-3 rounded-pill">
+                        <i class="bi bi-plus-lg me-1"></i> New Task
+                    </a>
+
+                    <!-- Notification Bell & Panel -->
+                    <div class="dropdown">
+                        <button class="btn btn-light position-relative rounded-circle p-2 border" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications">
+                            <i class="bi bi-bell"></i>
+                            {% if unread_notifications_count > 0 %}
+                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                                    {{ unread_notifications_count }}
+                                </span>
+                            {% endif %}
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end notif-dropdown p-0">
+                            <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
+                                <span class="fw-semibold small">Notifications</span>
+                                {% if unread_notifications_count > 0 %}
+                                    <form method="POST" action="{{ url_for('read_all_notifications') }}" class="m-0">
+                                        <button type="submit" class="btn btn-link btn-sm p-0 text-decoration-none">Mark all read</button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                            <div class="list-group list-group-flush" style="max-height: 280px; overflow-y: auto;">
+                                {% if recent_notifications %}
+                                    {% for n in recent_notifications %}
+                                        <div class="list-group-item {% if not n.is_read %}bg-light{% endif %} py-2 px-3">
+                                            <div class="small {% if not n.is_read %}fw-semibold{% endif %}">{{ n.message }}</div>
+                                            <div class="text-muted" style="font-size: 0.72rem;">{{ n.created_at }}</div>
+                                        </div>
+                                    {% endfor %}
+                                {% else %}
+                                    <div class="p-3 text-center text-muted small">No notifications yet.</div>
+                                {% endif %}
+                            </div>
+                            <div class="border-top text-center py-2">
+                                <a href="{{ url_for('notifications') }}" class="small text-decoration-none fw-semibold">View All Notifications</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- User Badge -->
+                    <div class="d-none d-sm-flex align-items-center gap-2 ps-2 border-start">
+                        <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold" style="width: 34px; height: 34px; font-size: 0.85rem;">
+                            {{ current_user.full_name[0]|upper if current_user else 'U' }}
+                        </div>
+                        <div class="lh-sm">
+                            <div class="small fw-semibold">{{ current_user.full_name if current_user else '' }}</div>
+                            <div class="text-muted" style="font-size: 0.72rem;">{{ current_user.email if current_user else '' }}</div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <main class="page-body">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

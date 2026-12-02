@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Workload Analysis - Workload Scheduler{% endblock %}
+{% block page_heading %}Workload Analysis{% endblock %}
+
+{% block content %}
+<div class="modern-card p-4 mb-4">
+    <h5 class="fw-bold mb-1">Workload Summary</h5>
+    <p class="fs-6 text-primary fw-semibold mb-2">{{ workload.summary_text }}</p>
+    {% if workload.overload_warning %}
+        <div class="alert alert-warning d-flex align-items-center gap-2 mb-0">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <div>{{ workload.overload_warning }}</div>
+        </div>
+    {% else %}
+        <div class="alert alert-success d-flex align-items-center gap-2 mb-0">
+            <i class="bi bi-check-circle-fill"></i>
+            <div>Your daily workload fits comfortably within your {{ workload.available_hours }}h daily working limit.</div>
+        </div>
+    {% endif %}
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-label mb-1">Pending Workload Hours</div>
+            <div class="stat-value text-primary">{{ workload.pending_workload_hours }}h</div>
+            <small class="text-muted">{{ workload.active_tasks }} active task(s)</small>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-label mb-1">Daily Workload (Due Today)</div>
+            <div class="stat-value">{{ workload.daily_workload_hours }}h</div>
+            <small class="text-muted">Limit: {{ workload.available_hours }}h / day</small>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-label mb-1">Weekly Workload (Next 7 Days)</div>
+            <div class="stat-value">{{ workload.weekly_workload_hours }}h</div>
+            <small class="text-muted">{{ workload.upcoming_deadlines_count }} task(s) due</small>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-label mb-1">High-Priority Pending</div>
+            <div class="stat-value text-danger">{{ workload.high_priority_pending_count }}</div>
+            <small class="text-muted">{{ workload.completed_tasks }} completed overall</small>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="modern-card p-3 h-100">
+            <h6 class="fw-bold mb-3">Pending Hours by Category</h6>
+            {% if workload.category_hours %}
+                <div style="height: 250px;">
+                    <canvas id="categoryHoursChart"></canvas>
+                </div>
+            {% else %}
+                <div class="text-center py-5 text-muted">No pending workload hours to display.</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="modern-card p-3 h-100">
+            <h6 class="fw-bold mb-3">High-Priority Active Tasks</h6>
+            {% if high_priority_tasks %}
+                <div class="list-group list-group-flush">
+                    {% for task in high_priority_tasks %}
+                        <div class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="indicator-dot indicator-{{ task.indicator }} me-1"></span>
+                                <span class="fw-semibold">{{ task.title }}</span>
+                                <div class="small text-muted">Due {{ task.deadline }} &bull; {{ task.estimated_duration }}h</div>
+                            </div>
+                            <span class="badge bg-{{ task.badge_class }}-subtle text-{{ task.badge_class }}">{{ task.deadline_status }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-5 text-muted">No high-priority pending tasks!</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const catCtx = document.getElementById("categoryHoursChart");
+    if (catCtx) {
+        const catData = {{ workload.category_hours | tojson }};
+        new Chart(catCtx, {
+            type: "bar",
+            data: {
+                labels: Object.keys(catData),
+                datasets: [{
+                    label: "Pending Hours",
+                    data: Object.values(catData),
+                    backgroundColor: "#1e3a8a",
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

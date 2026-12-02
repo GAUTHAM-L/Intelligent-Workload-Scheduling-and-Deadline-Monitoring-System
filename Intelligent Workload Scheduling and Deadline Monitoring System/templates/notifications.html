@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Notifications - Workload Scheduler{% endblock %}
+{% block page_heading %}Notifications{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <p class="text-muted mb-0 small">Automatic alerts for upcoming deadlines, tasks due today, overdue tasks, and completions.</p>
+    {% if notifications %}
+        <form method="POST" action="{{ url_for('read_all_notifications') }}">
+            <button type="submit" class="btn btn-outline-primary btn-sm rounded-pill">
+                <i class="bi bi-check2-all me-1"></i> Mark All Read
+            </button>
+        </form>
+    {% endif %}
+</div>
+
+<div class="modern-card overflow-hidden">
+    {% if notifications %}
+        <div class="list-group list-group-flush">
+            {% for n in notifications %}
+                <div class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2 py-3 {% if not n.is_read %}bg-primary-subtle bg-opacity-25{% endif %}">
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="mt-1">
+                            {% if n.notification_type == 'overdue' %}
+                                <span class="badge bg-danger rounded-circle p-2"><i class="bi bi-exclamation-triangle-fill"></i></span>
+                            {% elif n.notification_type == 'due_today' %}
+                                <span class="badge bg-warning text-dark rounded-circle p-2"><i class="bi bi-alarm-fill"></i></span>
+                            {% elif n.notification_type == 'completed' %}
+                                <span class="badge bg-success rounded-circle p-2"><i class="bi bi-check-lg"></i></span>
+                            {% else %}
+                                <span class="badge bg-primary rounded-circle p-2"><i class="bi bi-bell-fill"></i></span>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <div class="{% if not n.is_read %}fw-bold{% endif %}">{{ n.message }}</div>
+                            <small class="text-muted">{{ n.created_at }} &bull; {{ n.notification_type.replace('_', ' ')|title }}</small>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2">
+                        {% if not n.is_read %}
+                            <form method="POST" action="{{ url_for('read_notification', notification_id=n.notification_id) }}">
+                                <button type="submit" class="btn btn-sm btn-outline-primary">Mark Read</button>
+                            </form>
+                        {% endif %}
+                        <form method="POST" action="{{ url_for('remove_notification', notification_id=n.notification_id) }}">
+                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="bi bi-bell-slash fs-1 d-block mb-2"></i>
+            No notifications right now.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

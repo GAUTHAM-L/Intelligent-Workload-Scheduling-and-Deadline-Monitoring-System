@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}My Tasks - Workload Scheduler{% endblock %}
+{% block page_heading %}My Tasks{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div class="d-flex align-items-center gap-3 small text-muted">
+        <span><span class="indicator-dot indicator-green me-1"></span> Completed</span>
+        <span><span class="indicator-dot indicator-blue me-1"></span> Upcoming</span>
+        <span><span class="indicator-dot indicator-orange me-1"></span> Approaching</span>
+        <span><span class="indicator-dot indicator-red me-1"></span> Overdue</span>
+    </div>
+    <div class="d-flex gap-2">
+        <form method="POST" action="{{ url_for('load_demo_tasks') }}">
+            <button type="submit" class="btn btn-outline-secondary btn-sm rounded-pill">
+                <i class="bi bi-stars me-1"></i> Add Demo Tasks
+            </button>
+        </form>
+        <a href="{{ url_for('add_task') }}" class="btn btn-primary btn-sm rounded-pill">
+            <i class="bi bi-plus-lg me-1"></i> Add Task
+        </a>
+    </div>
+</div>
+
+<!-- Search & Filter Bar -->
+<div class="modern-card p-3 mb-4">
+    <form method="GET" action="{{ url_for('tasks') }}" class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold">Search</label>
+            <input type="text" name="q" class="form-control form-control-sm" value="{{ search }}" placeholder="Search title, description, category...">
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label small fw-semibold">Priority</label>
+            <select name="priority" class="form-select form-select-sm">
+                <option value="">All Priorities</option>
+                <option value="High" {% if priority_filter == 'High' %}selected{% endif %}>High</option>
+                <option value="Medium" {% if priority_filter == 'Medium' %}selected{% endif %}>Medium</option>
+                <option value="Low" {% if priority_filter == 'Low' %}selected{% endif %}>Low</option>
+            </select>
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label small fw-semibold">Status</label>
+            <select name="status" class="form-select form-select-sm">
+                <option value="">All Statuses</option>
+                <option value="Pending" {% if status_filter == 'Pending' %}selected{% endif %}>Pending</option>
+                <option value="In Progress" {% if status_filter == 'In Progress' %}selected{% endif %}>In Progress</option>
+                <option value="Completed" {% if status_filter == 'Completed' %}selected{% endif %}>Completed</option>
+            </select>
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label small fw-semibold">Sort By</label>
+            <select name="sort" class="form-select form-select-sm">
+                <option value="deadline_asc" {% if sort_by == 'deadline_asc' %}selected{% endif %}>Deadline (Earliest)</option>
+                <option value="deadline_desc" {% if sort_by == 'deadline_desc' %}selected{% endif %}>Deadline (Latest)</option>
+                <option value="priority" {% if sort_by == 'priority' %}selected{% endif %}>Priority (High–Low)</option>
+                <option value="duration_desc" {% if sort_by == 'duration_desc' %}selected{% endif %}>Duration (Longest)</option>
+                <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Recently Created</option>
+            </select>
+        </div>
+        <div class="col-6 col-md-2 d-flex gap-1">
+            <button type="submit" class="btn btn-primary btn-sm w-100">Apply</button>
+            <a href="{{ url_for('tasks') }}" class="btn btn-light border btn-sm">Reset</a>
+        </div>
+    </form>
+</div>
+
+<!-- Task List Table -->
+<div class="modern-card overflow-hidden">
+    {% if tasks %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Task</th>
+                        <th>Category</th>
+                        <th>Priority</th>
+                        <th>Deadline</th>
+                        <th>Duration</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for task in tasks %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-start gap-2">
+                                    <span class="indicator-dot indicator-{{ task.indicator }} mt-2" title="{{ task.deadline_status }}"></span>
+                                    <div>
+                                        <div class="fw-semibold {% if task.status == 'Completed' %}text-decoration-line-through text-muted{% endif %}">
+                                            {{ task.title }}
+                                        </div>
+                                        {% if task.description %}
+                                            <small class="text-muted d-block" style="max-width: 320px;">{{ task.description }}</small>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="badge bg-light text-dark border">{{ task.category }}</span></td>
+                            <td><span class="badge badge-priority-{{ task.priority }}">{{ task.priority }}</span></td>
+                            <td>
+                                <div class="small fw-semibold">{{ task.deadline }}</div>
+                                <span class="badge bg-{{ task.badge_class }}-subtle text-{{ task.badge_class }}">{{ task.deadline_status }}</span>
+                            </td>
+                            <td class="small fw-semibold">{{ task.estimated_duration }}h</td>
+                            <td>
+                                <form method="POST" action="{{ url_for('change_task_status', task_id=task.task_id) }}" class="d-inline">
+                                    <select name="status" class="form-select form-select-sm" style="width: 130px;" onchange="this.form.submit()">
+                                        <option value="Pending" {% if task.status == 'Pending' %}selected{% endif %}>Pending</option>
+                                        <option value="In Progress" {% if task.status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                                        <option value="Completed" {% if task.status == 'Completed' %}selected{% endif %}>Completed</option>
+                                    </select>
+                                </form>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a href="{{ url_for('edit_task', task_id=task.task_id) }}" class="btn btn-sm btn-outline-primary" title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form method="POST" action="{{ url_for('remove_task', task_id=task.task_id) }}" class="d-inline" onsubmit="return confirm('Delete this task?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+            <p class="mb-3">No tasks match your current filters.</p>
+            <a href="{{ url_for('add_task') }}" class="btn btn-primary btn-sm rounded-pill px-4">Create Your First Task</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,368 @@
+:root {
+    --navy-primary: #1e3a8a;
+    --navy-dark: #152862;
+    --blue-secondary: #3b82f6;
+    --blue-soft: #eff6ff;
+    --bg-light: #f4f6f9;
+    --surface: #ffffff;
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+    --border-color: #e2e8f0;
+    --success-green: #10b981;
+    --warning-orange: #f59e0b;
+    --danger-red: #ef4444;
+    --sidebar-width: 260px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--bg-light);
+    color: var(--text-main);
+    margin: 0;
+    min-height: 100vh;
+}
+
+/* Auth Pages */
+.auth-wrapper {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #2563eb 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+}
+
+.auth-card {
+    background: var(--surface);
+    border-radius: 16px;
+    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+    width: 100%;
+    max-width: 440px;
+    padding: 2.25rem;
+}
+
+.auth-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+}
+
+.auth-brand-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--navy-primary);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+}
+
+/* App Layout */
+.app-shell {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: var(--sidebar-width);
+    background: linear-gradient(180deg, var(--navy-primary) 0%, var(--navy-dark) 100%);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 1040;
+    transition: transform 0.25s ease;
+}
+
+.sidebar-header {
+    padding: 1.35rem 1.25rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.sidebar-logo {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+.sidebar-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+}
+
+.sidebar-nav {
+    padding: 1rem 0.75rem;
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.7rem 0.95rem;
+    border-radius: 10px;
+    color: rgba(255, 255, 255, 0.82);
+    text-decoration: none;
+    font-size: 0.92rem;
+    font-weight: 500;
+    transition: background 0.18s ease, color 0.18s ease, transform 0.12s ease;
+}
+
+.sidebar-link:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+}
+
+.sidebar-link.active {
+    background: var(--blue-secondary);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
+}
+
+.sidebar-link.logout-link {
+    margin-top: auto;
+    color: #fecaca;
+}
+
+.sidebar-link.logout-link:hover {
+    background: rgba(239, 68, 68, 0.2);
+    color: #fff;
+}
+
+.main-content {
+    margin-left: var(--sidebar-width);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border-color);
+    padding: 0.85rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+}
+
+.page-body {
+    padding: 1.5rem;
+    flex: 1;
+}
+
+/* Cards & Stats */
+.modern-card {
+    background: var(--surface);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    transition: box-shadow 0.2s ease;
+}
+
+.modern-card:hover {
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+}
+
+.stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 1.15rem 1.25rem;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    height: 100%;
+    transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.07);
+}
+
+.stat-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+}
+
+.stat-value {
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: var(--text-main);
+    line-height: 1.2;
+}
+
+.stat-label {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+/* Deadline Indicator Dots & Badges */
+.indicator-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.indicator-green { background-color: var(--success-green); }
+.indicator-blue { background-color: var(--blue-secondary); }
+.indicator-orange { background-color: var(--warning-orange); }
+.indicator-red { background-color: var(--danger-red); }
+
+/* Priority Badges */
+.badge-priority-High {
+    background-color: #fee2e2;
+    color: #b91c1c;
+    font-weight: 600;
+}
+.badge-priority-Medium {
+    background-color: #fef3c7;
+    color: #b45309;
+    font-weight: 600;
+}
+.badge-priority-Low {
+    background-color: #dbeafe;
+    color: #1d4ed8;
+    font-weight: 600;
+}
+
+/* Schedule Timeline */
+.schedule-item {
+    border-left: 4px solid var(--blue-secondary);
+    background: #f8fafc;
+    border-radius: 10px;
+    padding: 1rem 1.15rem;
+    transition: background 0.15s ease;
+}
+
+.schedule-item.priority-High {
+    border-left-color: var(--danger-red);
+}
+.schedule-item.priority-Medium {
+    border-left-color: var(--warning-orange);
+}
+.schedule-item.priority-Low {
+    border-left-color: var(--blue-secondary);
+}
+
+.time-pill {
+    background: var(--navy-primary);
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.3rem 0.65rem;
+    border-radius: 8px;
+    display: inline-block;
+}
+
+/* Notification Dropdown Panel */
+.notif-dropdown {
+    width: 340px;
+    max-width: 92vw;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+}
+
+/* Calendar Grid */
+.calendar-table {
+    table-layout: fixed;
+}
+
+.calendar-cell {
+    height: 120px;
+    vertical-align: top;
+    padding: 0.45rem !important;
+    background: #fff;
+}
+
+.calendar-cell.outside-month {
+    background: #f8fafc;
+    color: #94a3b8;
+}
+
+.calendar-cell.is-today {
+    background: #eff6ff;
+    outline: 2px solid var(--blue-secondary);
+    outline-offset: -2px;
+}
+
+.cal-task-chip {
+    display: block;
+    font-size: 0.74rem;
+    padding: 0.2rem 0.45rem;
+    border-radius: 6px;
+    margin-bottom: 0.25rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.cal-chip-High { background: #fee2e2; color: #991b1b; }
+.cal-chip-Medium { background: #fef3c7; color: #92400e; }
+.cal-chip-Low { background: #dbeafe; color: #1e40af; }
+.cal-chip-Completed { background: #d1fae5; color: #065f46; text-decoration: line-through; }
+
+/* Responsive Sidebar */
+.sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    z-index: 1035;
+}
+
+@media (max-width: 991.98px) {
+    .sidebar {
+        transform: translateX(-100%);
+    }
+    .sidebar.open {
+        transform: translateX(0);
+    }
+    .sidebar-backdrop.show {
+        display: block;
+    }
+    .main-content {
+        margin-left: 0;
+    }
+    .calendar-cell {
+        height: 90px;
+    }
+}
